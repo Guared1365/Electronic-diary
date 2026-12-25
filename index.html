@@ -88,6 +88,19 @@
   .hw-item.done .subject,
   .hw-item.done .task { text-decoration: line-through; color: #888; }
   .hw-item.overdue { border-left-color: #ff4757; background: #fff5f5; }
+  .hw-filters { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; padding:10px; background:#faf8ff; border-radius:10px; }
+  .hw-filters input, .hw-filters select { min-width:130px; }
+  .hw-meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; align-items:center; }
+  .hw-tag { display:inline-block; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:700; background:#eee; color:#555; }
+  .hw-tag.priority-high { background:#ffe0e0; color:#c0392b; }
+  .hw-tag.priority-normal { background:#fff3c4; color:#8a6500; }
+  .hw-tag.priority-low { background:#e8f4ff; color:#1a5f9f; }
+  .hw-tag.status-progress { background:#e8f4ff; color:#1a5f9f; }
+  .hw-status-select { max-width:145px; min-width:120px; padding:6px; font-size:12px; }
+  .subject-card { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; margin:8px 0; background:#faf8ff; border-radius:9px; border-left:5px solid #764ba2; }
+  .subject-card .subject-main { flex:1; min-width:0; }
+  .subject-card small { display:block; color:#777; margin-top:3px; }
+  @media(max-width:640px) { .hw-filters>* { flex:1 1 100%; } .subject-card { align-items:flex-start; flex-direction:column; } }
   .hw-item .info { flex: 1; }
   .hw-item .subject { font-weight: 700; color: #764ba2; margin-bottom: 4px; }
   .hw-item .task { font-size: 14px; color: #444; }
@@ -519,6 +532,7 @@
     <button class="tab" onclick="switchTab('archive', this)">📦 Архив</button>
     <button class="tab" onclick="switchTab('grades', this)">⭐ Оценки</button>
     <button class="tab" onclick="switchTab('homework', this)">📝 Д/З<span id="hwCounter" class="hw-counter" style="display:none">0</span></button>
+    <button class="tab" onclick="switchTab('subjects', this)">📚 Предметы</button>
     <button class="tab" onclick="switchTab('settings', this)">⚙️ Настройки</button>
   </div>
 
@@ -649,9 +663,40 @@
       <input id="hSubject" placeholder="Предмет" maxlength="100">
       <input id="hTask" placeholder="Задание" style="flex:2" maxlength="500">
       <input id="hDate" type="date">
+      <select id="hPriority" title="Приоритет"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select>
+      <select id="hStatus" title="Статус"><option value="todo">Не начато</option><option value="in_progress">В работе</option><option value="completed">Выполнено</option></select>
       <button class="btn" onclick="addHW()">+ Добавить</button>
     </div>
+    <div class="hw-filters">
+      <input id="hwSearch" type="search" placeholder="🔎 Поиск по заданиям..." oninput="renderHW()">
+      <select id="hwStatusFilter" onchange="renderHW()">
+        <option value="all">Все статусы</option><option value="todo">Не начато</option>
+        <option value="in_progress">В работе</option><option value="completed">Выполнено</option>
+      </select>
+      <select id="hwPriorityFilter" onchange="renderHW()">
+        <option value="all">Все приоритеты</option><option value="high">Высокий</option>
+        <option value="normal">Обычный</option><option value="low">Низкий</option>
+      </select>
+      <select id="hwSort" onchange="renderHW()">
+        <option value="date">Сначала ближайший срок</option><option value="priority">По приоритету</option>
+        <option value="created">Сначала новые</option><option value="subject">По предмету</option>
+      </select>
+    </div>
     <div id="hwList" style="margin-top:15px"></div>
+  </div>
+
+  <!-- ПРЕДМЕТЫ -->
+  <div id="subjects" class="panel">
+    <h2 style="color:#764ba2;margin-bottom:8px;font-size:18px">📚 Учебные предметы</h2>
+    <p style="font-size:13px;color:#666;margin-bottom:15px">Справочник дисциплин. Предметы можно использовать в расписании, оценках и домашних заданиях.</p>
+    <div class="row">
+      <input id="subjectName" placeholder="Название предмета" maxlength="100">
+      <input id="subjectTeacher" placeholder="Преподаватель" maxlength="100">
+      <input id="subjectRoom" placeholder="Кабинет" maxlength="30">
+      <input id="subjectColor" type="color" value="#764ba2" title="Цвет предмета" style="max-width:60px;min-width:48px;padding:4px">
+      <button class="btn" onclick="addSubject()">+ Добавить</button>
+    </div>
+    <div id="subjectsList"></div>
   </div>
 
   <!-- НАСТРОЙКИ -->
@@ -674,7 +719,32 @@
       <div id="anchorStatus" style="font-size:13px;color:#666;padding:10px;background:white;border-radius:8px"></div>
     </div>
 
-    <div style="background:#fff5f5;padding:15px;border-radius:12px;border-left:4px solid #ff4757">
+    <div style="background:#f4f0fa;padding:15px;border-radius:12px;margin-bottom:15px">
+      <h3 style="color:#764ba2;font-size:15px;margin-bottom:10px">💾 Резервное копирование</h3>
+      <p style="font-size:13px;color:#666;margin-bottom:12px">Экспортируй данные в JSON или восстанови дневник из резервной копии. Перед восстановлением текущие данные будут сохранены автоматически.</p>
+      <div class="row">
+        <button class="btn" onclick="exportDiaryBackup()">⬇️ Экспорт JSON</button>
+        <button class="btn" onclick="document.getElementById('backupFile').click()">⬆️ Импорт JSON</button>
+        <input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importDiaryBackup(event)">
+      </div>
+      <div id="backupStatus" style="font-size:12px;color:#666" aria-live="polite"></div>
+    </div>
+    <div style="background:#f4f0fa;padding:15px;border-radius:12px;margin-bottom:15px">
+      <h3 style="color:#764ba2;font-size:15px;margin-bottom:10px">🔔 Напоминания</h3>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px">
+        <input id="notificationsEnabled" type="checkbox" style="width:18px;min-width:18px;flex:none" onchange="saveNotificationSettings()">
+        Включить напоминания в этом браузере
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px">
+        Напоминать о занятии за
+        <select id="notificationLead" onchange="saveNotificationSettings()" style="max-width:110px">
+          <option value="5">5 минут</option><option value="10" selected>10 минут</option><option value="15">15 минут</option><option value="30">30 минут</option>
+        </select>
+      </label>
+      <button class="btn" onclick="requestNotificationPermission()">Разрешить уведомления</button>
+      <div id="notificationStatus" style="font-size:12px;color:#666;margin-top:8px" aria-live="polite"></div>
+    </div>
+
       <h3 style="color:#c0392b;font-size:15px;margin-bottom:10px">⚠️ Опасная зона</h3>
       <p style="font-size:13px;color:#666;margin-bottom:12px">
         Полностью удалить все данные дневника из этого браузера. Действие необратимо.
@@ -756,6 +826,10 @@
                 style="flex:1;resize:vertical;min-height:80px" maxlength="500"></textarea>
     </div>
 
+    <div class="row-2">
+      <select id="hwPriority"><option value="normal">Обычный приоритет</option><option value="high">Высокий приоритет</option><option value="low">Низкий приоритет</option></select>
+      <select id="hwStatus"><option value="todo">Не начато</option><option value="in_progress">В работе</option><option value="completed">Выполнено</option></select>
+    </div>
     <div id="hwLessonInfo" style="font-size:12px;color:#999;margin-bottom:10px;padding-left:4px"></div>
 
     <div id="hwDupeWarning" class="dupe-warning" style="display:none"></div>
@@ -851,7 +925,10 @@ function sanitizeHW(h) {
     task: h.task.slice(0, 500),
     date: isValidDateStr(h.date) ? (h.date || '') : '',
     done: !!h.done,
-    lessonId: (typeof h.lessonId === 'string' || typeof h.lessonId === 'number') ? h.lessonId : null
+    lessonId: (typeof h.lessonId === 'string' || typeof h.lessonId === 'number') ? h.lessonId : null,
+    priority: ['low','normal','high'].includes(h.priority) ? h.priority : 'normal',
+    status: ['todo','in_progress','completed'].includes(h.status) ? h.status : (h.done ? 'completed' : 'todo'),
+    createdAt: typeof h.createdAt === 'string' ? h.createdAt : ''
   };
 }
 
@@ -2265,6 +2342,391 @@ renderHW();
 renderCalendar();
 renderArchive();
 renderSettings();
+
+// ============================================================
+// ELECTRONIC-DIARY 1.6 — РАСШИРЕНИЕ ДАННЫХ И НОВЫЕ МОДУЛИ
+// ============================================================
+function sanitizeSubject(s) {
+  if (!s || typeof s !== 'object' || typeof s.name !== 'string' || !s.name.trim()) return null;
+  return {
+    id: (typeof s.id === 'string' || typeof s.id === 'number') ? s.id : crypto.randomUUID(),
+    name: s.name.trim().slice(0,100),
+    teacher: typeof s.teacher === 'string' ? s.teacher.slice(0,100) : '',
+    room: typeof s.room === 'string' ? s.room.slice(0,30) : '',
+    color: /^#[0-9a-fA-F]{6}$/.test(s.color || '') ? s.color : '#764ba2'
+  };
+}
+
+function normalizeHW(item) {
+  const h = sanitizeHW(item);
+  if (!h) return null;
+  h.status = ['todo','in_progress','completed'].includes(item.status)
+    ? item.status : (item.done ? 'completed' : 'todo');
+  h.done = h.status === 'completed';
+  h.priority = ['low','normal','high'].includes(item.priority) ? item.priority : 'normal';
+  h.createdAt = typeof item.createdAt === 'string' ? item.createdAt : '';
+  return h;
+}
+
+function addSubject() {
+  const name = document.getElementById('subjectName').value.trim();
+  if (!name) return alert('Введите название предмета');
+  const items = store.get('subjects', sanitizeSubject);
+  if (items.some(x => x.name.toLowerCase() === name.toLowerCase())) return alert('Такой предмет уже существует');
+  items.push({
+    id: crypto.randomUUID(), name,
+    teacher: document.getElementById('subjectTeacher').value.trim(),
+    room: document.getElementById('subjectRoom').value.trim(),
+    color: document.getElementById('subjectColor').value
+  });
+  store.set('subjects', items);
+  ['subjectName','subjectTeacher','subjectRoom'].forEach(id => document.getElementById(id).value = '');
+  renderSubjects();
+}
+
+function deleteSubject(id) {
+  if (!confirm('Удалить предмет из справочника? Записи расписания, оценок и Д/З останутся без изменений.')) return;
+  store.set('subjects', store.get('subjects', sanitizeSubject).filter(x => String(x.id) !== String(id)));
+  renderSubjects();
+}
+
+function renderSubjects() {
+  const box = document.getElementById('subjectsList');
+  if (!box) return;
+  const items = store.get('subjects', sanitizeSubject).sort((a,b) => a.name.localeCompare(b.name,'ru'));
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">Справочник пока пуст. Добавь первый предмет.</div>';
+    return;
+  }
+  box.innerHTML = items.map(s =>
+    '<div class="subject-card" style="border-left-color:'+esc(s.color)+'">' +
+      '<div class="subject-main"><b>'+esc(s.name)+'</b><small>' +
+      (s.teacher ? '👤 '+esc(s.teacher)+' · ' : '') +
+      (s.room ? '🚪 '+esc(s.room) : 'Кабинет не указан') +
+      '</small></div>' +
+      '<button class="btn del" onclick="deleteSubject(\''+esc(String(s.id))+'\')">Удалить</button>' +
+    '</div>'
+  ).join('');
+}
+
+function updateHWField(id, field, value) {
+  const allowed = {
+    status: ['todo','in_progress','completed'],
+    priority: ['low','normal','high']
+  };
+  if (!allowed[field] || !allowed[field].includes(value)) return;
+  const items = store.get('homework', normalizeHW);
+  const item = items.find(x => String(x.id) === String(id));
+  if (!item) return;
+  item[field] = value;
+  item.done = item.status === 'completed';
+  store.set('homework', items);
+  renderHW();
+}
+
+function addHW() {
+  const subject = document.getElementById('hSubject').value.trim();
+  const task = document.getElementById('hTask').value.trim();
+  const date = document.getElementById('hDate').value;
+  if (!subject || !task) return alert('Заполните предмет и задание');
+  const items = store.get('homework', normalizeHW);
+  items.push({
+    id: crypto.randomUUID(), subject, task, date,
+    done: false, status: document.getElementById('hStatus')?.value || 'todo',
+    priority: document.getElementById('hPriority')?.value || 'normal',
+    createdAt: new Date().toISOString(), lessonId: null
+  });
+  const last = items[items.length-1];
+  last.done = last.status === 'completed';
+  store.set('homework', items);
+  ['hSubject','hTask'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('hPriority').value = 'normal';
+  document.getElementById('hStatus').value = 'todo';
+  renderHW();
+}
+
+function saveHWFromLesson() {
+  const subject = document.getElementById('hwSubject').value.trim();
+  const task = document.getElementById('hwTask').value.trim();
+  const date = document.getElementById('hwDate').value;
+  const lessonId = document.getElementById('hwLessonId').value || null;
+  if (!subject) return alert('Введите предмет');
+  if (!task) return alert('Введите текст задания');
+  const items = store.get('homework', normalizeHW);
+  const duplicate = items.find(h => !h.done &&
+    h.subject.toLowerCase() === subject.toLowerCase() && h.date === date);
+  if (duplicate && !confirm('На этот предмет уже есть Д/З с такой датой. Создать дубликат?')) return;
+  const status = document.getElementById('hwStatus').value;
+  items.push({
+    id: crypto.randomUUID(), subject, task, date: date || '', lessonId,
+    status, done: status === 'completed',
+    priority: document.getElementById('hwPriority').value,
+    createdAt: new Date().toISOString()
+  });
+  store.set('homework', items);
+  closeHWModal();
+  renderHW();
+}
+
+function toggleHW(id) {
+  const items = store.get('homework', normalizeHW);
+  const item = items.find(x => String(x.id) === String(id));
+  if (item) {
+    item.status = item.status === 'completed' ? 'todo' : 'completed';
+    item.done = item.status === 'completed';
+  }
+  store.set('homework', items);
+  renderHW();
+}
+
+function renderHW() {
+  const items = store.get('homework', normalizeHW);
+  const today = toLocalDateStr(new Date());
+  const statusFilter = document.getElementById('hwStatusFilter')?.value || 'all';
+  const priorityFilter = document.getElementById('hwPriorityFilter')?.value || 'all';
+  const sortMode = document.getElementById('hwSort')?.value || 'date';
+  const query = (document.getElementById('hwSearch')?.value || '').trim().toLowerCase();
+  const undone = items.filter(h => h.status !== 'completed').length;
+  const counter = document.getElementById('hwCounter');
+  if (counter) {
+    counter.textContent = undone;
+    counter.style.display = undone ? 'inline-block' : 'none';
+  }
+  const filtered = items.filter(h => {
+    if (statusFilter !== 'all' && h.status !== statusFilter) return false;
+    if (priorityFilter !== 'all' && h.priority !== priorityFilter) return false;
+    if (query && !(h.subject+' '+h.task).toLowerCase().includes(query)) return false;
+    return true;
+  });
+  const rank = {high:0,normal:1,low:2};
+  filtered.sort((a,b) => {
+    if (sortMode === 'priority') return rank[a.priority]-rank[b.priority] || (a.date||'9999').localeCompare(b.date||'9999');
+    if (sortMode === 'created') return (b.createdAt||'').localeCompare(a.createdAt||'');
+    if (sortMode === 'subject') return a.subject.localeCompare(b.subject,'ru');
+    if (a.status !== b.status) return a.status === 'completed' ? 1 : -1;
+    return (a.date||'9999').localeCompare(b.date||'9999');
+  });
+  const list = document.getElementById('hwList');
+  if (!list) return;
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">'+(items.length ? 'По выбранным фильтрам ничего не найдено.' : 'Домашних заданий нет 🎉')+'</div>';
+    return;
+  }
+  const schedule = store.get('schedule', sanitizeLesson);
+  const lessonIds = new Set(schedule.map(l => String(l.id)));
+  const priorityLabels = {high:'Высокий приоритет',normal:'Обычный приоритет',low:'Низкий приоритет'};
+  const statusLabels = {todo:'Не начато',in_progress:'В работе',completed:'Выполнено'};
+  list.innerHTML = filtered.map(h => {
+    const overdue = !!(h.date && h.status !== 'completed' && h.date < today);
+    const linked = h.lessonId && lessonIds.has(String(h.lessonId));
+    return '<div class="hw-item '+(h.status==='completed'?'done ':'')+(overdue?'overdue':'')+'">' +
+      '<div class="hw-actions">' +
+        '<button class="checkbox '+(h.status==='completed'?'checked':'')+'" aria-label="Изменить статус" onclick="toggleHW(\''+esc(String(h.id))+'\')">'+(h.status==='completed'?'✓':'○')+'</button>' +
+        '<button class="btn del" onclick="delHW(\''+esc(String(h.id))+'\')">✕</button>' +
+      '</div>' +
+      '<div class="info">' +
+        '<div class="subject">'+esc(h.subject)+'</div>' +
+        '<div class="task">'+esc(h.task)+'</div>' +
+        (h.date ? '<div class="date '+(overdue?'overdue-text':'')+'">📅 до '+esc(h.date)+(overdue?' — ПРОСРОЧЕНО':'')+'</div>' : '') +
+        '<div class="hw-meta">' +
+          '<span class="hw-tag priority-'+h.priority+'">'+priorityLabels[h.priority]+'</span>' +
+          '<span class="hw-tag '+(h.status==='in_progress'?'status-progress':'')+'">'+statusLabels[h.status]+'</span>' +
+          '<select class="hw-status-select" aria-label="Статус задания" onchange="updateHWField(\''+esc(String(h.id))+'\',\'status\',this.value)">' +
+            '<option value="todo" '+(h.status==='todo'?'selected':'')+'>Не начато</option>' +
+            '<option value="in_progress" '+(h.status==='in_progress'?'selected':'')+'>В работе</option>' +
+            '<option value="completed" '+(h.status==='completed'?'selected':'')+'>Выполнено</option>' +
+          '</select>' +
+          '<select class="hw-status-select" aria-label="Приоритет задания" onchange="updateHWField(\''+esc(String(h.id))+'\',\'priority\',this.value)">' +
+            '<option value="high" '+(h.priority==='high'?'selected':'')+'>Высокий</option>' +
+            '<option value="normal" '+(h.priority==='normal'?'selected':'')+'>Обычный</option>' +
+            '<option value="low" '+(h.priority==='low'?'selected':'')+'>Низкий</option>' +
+          '</select>' +
+        '</div>' +
+        (linked ? '<button class="btn" onclick="goToLesson(\''+esc(String(h.lessonId))+'\')" style="background:#e8f4ff;color:#1a5f9f;padding:4px 10px;font-size:11px;margin-top:6px">↗ Перейти к уроку</button>' :
+          (h.lessonId ? '<div class="date" style="color:#ff4757">⚠️ Урок удалён</div>' : '')) +
+      '</div></div>';
+  }).join('');
+}
+
+// Экспортирует все ключи дневника в переносимом JSON-формате.
+function collectDiaryBackupData() {
+  const data = {};
+  for (let i=0; i<localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('diary_') && !key.startsWith('diary_backup_')) {
+      data[key] = localStorage.getItem(key);
+    }
+  }
+  return data;
+}
+
+function exportDiaryBackup() {
+  const backup = {
+    format: 'electronic-diary-backup',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: collectDiaryBackupData()
+  };
+  const blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'electronic-diary-backup-'+toLocalDateStr(new Date())+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  setBackupStatus('Резервная копия экспортирована.');
+}
+
+function validateDiaryBackup(parsed) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Файл должен содержать JSON-объект.');
+  const source = parsed.format === 'electronic-diary-backup' ? parsed.data : parsed;
+  if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error('Не найдены данные резервной копии.');
+  if (parsed.format && parsed.format !== 'electronic-diary-backup') throw new Error('Неизвестный формат резервной копии.');
+  const clean = {};
+  const knownArrays = {
+    diary_schedule: sanitizeLesson,
+    diary_grades: sanitizeGrade,
+    diary_homework: normalizeHW,
+    diary_subjects: sanitizeSubject
+  };
+  for (const key of Object.keys(source)) {
+    if (!/^diary_[a-zA-Z0-9_-]{1,80}$/.test(key) || key.startsWith('diary_backup_')) continue;
+    const raw = source[key];
+    if (typeof raw !== 'string') {
+      clean[key] = JSON.stringify(raw);
+    } else {
+      clean[key] = raw;
+    }
+    let value;
+    try { value = JSON.parse(clean[key]); }
+    catch (_) { throw new Error('Повреждены данные в поле '+key+'.'); }
+    if (knownArrays[key]) {
+      if (!Array.isArray(value)) throw new Error('Поле '+key+' должно быть массивом.');
+      const sanitized = value.map(knownArrays[key]).filter(Boolean);
+      if (sanitized.length !== value.length) throw new Error('Поле '+key+' содержит некорректные записи.');
+    }
+  }
+  if (!Object.keys(clean).length) throw new Error('В резервной копии нет данных дневника.');
+  return clean;
+}
+
+function setBackupStatus(message, isError) {
+  const el = document.getElementById('backupStatus');
+  if (el) {
+    el.textContent = message;
+    el.style.color = isError ? '#c0392b' : '#666';
+  }
+}
+
+async function importDiaryBackup(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  if (file.size > 10*1024*1024) return setBackupStatus('Файл слишком большой (максимум 10 МБ).', true);
+  try {
+    const parsed = JSON.parse(await file.text());
+    const incoming = validateDiaryBackup(parsed);
+    const count = Object.keys(incoming).length;
+    if (!confirm('Проверка пройдена. Будет восстановлено '+count+' параметров дневника. Текущие данные сначала сохранятся в локальную резервную копию. Продолжить?')) return;
+    const current = collectDiaryBackupData();
+    const snapshot = JSON.stringify({
+      format:'electronic-diary-backup', version:1,
+      exportedAt:new Date().toISOString(), data:current
+    });
+    try {
+      localStorage.setItem('diary_backup_before_restore', snapshot);
+    } catch (storageError) {
+      throw new Error('Не удалось создать резервную копию текущих данных. Восстановление отменено: '+storageError.message);
+    }
+    const keysToReplace = Object.keys(current);
+    keysToReplace.forEach(k => localStorage.removeItem(k));
+    try {
+      Object.keys(incoming).forEach(k => localStorage.setItem(k,incoming[k]));
+    } catch (writeError) {
+      Object.keys(incoming).forEach(k => localStorage.removeItem(k));
+      Object.keys(current).forEach(k => localStorage.setItem(k,current[k]));
+      throw new Error('Не удалось восстановить данные. Выполнен откат к прежнему состоянию: '+writeError.message);
+    }
+    setBackupStatus('Данные восстановлены. Страница будет перезагружена.');
+    location.reload();
+  } catch (error) {
+    setBackupStatus(error.message || 'Не удалось прочитать резервную копию.', true);
+  }
+}
+
+function getNotificationSettings() {
+  try {
+    return Object.assign({enabled:false,lead:10}, JSON.parse(localStorage.getItem('diary_notificationSettings')||'{}'));
+  } catch (_) { return {enabled:false,lead:10}; }
+}
+
+function saveNotificationSettings() {
+  const settings = {
+    enabled: document.getElementById('notificationsEnabled').checked,
+    lead: Number(document.getElementById('notificationLead').value)||10
+  };
+  localStorage.setItem('diary_notificationSettings',JSON.stringify(settings));
+  updateNotificationStatus();
+}
+
+async function requestNotificationPermission() {
+  if (!('Notification' in window)) {
+    document.getElementById('notificationStatus').textContent = 'Этот браузер не поддерживает уведомления.';
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  updateNotificationStatus();
+  if (permission === 'granted') {
+    const settings = getNotificationSettings();
+    settings.enabled = true;
+    localStorage.setItem('diary_notificationSettings',JSON.stringify(settings));
+    document.getElementById('notificationsEnabled').checked = true;
+  }
+}
+
+function updateNotificationStatus() {
+  const el = document.getElementById('notificationStatus');
+  if (!el) return;
+  if (!('Notification' in window)) el.textContent = 'Уведомления не поддерживаются браузером.';
+  else el.textContent = 'Разрешение браузера: '+Notification.permission+'. Напоминания работают, пока дневник открыт.';
+}
+
+function checkDiaryNotifications() {
+  const settings = getNotificationSettings();
+  if (!settings.enabled || !('Notification' in window) || Notification.permission !== 'granted' || document.hidden) return;
+  const now = new Date();
+  const today = toLocalDateStr(now);
+  const current = now.getHours()*60+now.getMinutes();
+  getLessonsForDate(now).forEach(lesson => {
+    const start = timeToMin(lesson.start);
+    if (start < 0 || start-current > settings.lead || start-current < 0) return;
+    const key = 'diary_notified_'+today+'_'+String(lesson.id);
+    if (localStorage.getItem(key)) return;
+    new Notification('Скоро занятие: '+lesson.subject,{
+      body: lesson.start+' · '+(lesson.room ? 'Кабинет '+lesson.room : 'Открой дневник для подробностей')
+    });
+    localStorage.setItem(key,'1');
+  });
+}
+
+function initDiaryV16() {
+  renderSubjects();
+  renderHW();
+  const settings = getNotificationSettings();
+  const enabled = document.getElementById('notificationsEnabled');
+  const lead = document.getElementById('notificationLead');
+  if (enabled) enabled.checked = !!settings.enabled;
+  if (lead) lead.value = String(settings.lead);
+  updateNotificationStatus();
+  checkDiaryNotifications();
+  if (window.diaryV16Timer) clearInterval(window.diaryV16Timer);
+  window.diaryV16Timer = setInterval(checkDiaryNotifications,30000);
+}
+
+
+  initDiaryV16();
 </script>
 </body>
 </html>

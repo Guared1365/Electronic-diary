@@ -13,3 +13,9 @@
 .attendance-button.missed.active{background:var(--red-soft);border-color:var(--red);color:var(--red)}
 .attendance-button.cancelled.active{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
 @media(max-width:760px){.lesson-card{flex-wrap:wrap}.lesson-actions{width:100%;justify-content:flex-end;align-items:center}.attendance-buttons{margin-right:auto}.attendance-button{width:34px;height:34px}}
+
+/* Attendance status mirrored beside the week label */
+.attendance-label{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.attendance-label.attended{background:var(--green-soft);color:var(--green)}
+.attendance-label.missed{background:var(--red-soft);color:var(--red)}
+.attendance-label.cancelled{background:var(--amber-soft);color:var(--amber)}

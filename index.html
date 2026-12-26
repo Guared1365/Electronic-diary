@@ -504,6 +504,49 @@
     .calendar-title { font-size: 16px; }
     .tab { font-size: 12px; min-width: 70px; padding: 10px 6px; }
   }
+
+/* REDESIGN 1.7 */
+:root{color-scheme:light;--app-bg:#f3f5fa;--surface:#fff;--surface-soft:#f7f8fc;--text-main:#202638;--text-muted:#70798d;--line:#e7eaf1;--accent:#5967c9;--accent-strong:#4654b5;--accent-soft:#eef0ff;--shadow-soft:0 8px 28px rgba(34,45,78,.07)}
+body{padding:28px;color:var(--text-main);background:var(--app-bg);font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;line-height:1.5}
+.container{max-width:1320px}
+h1{color:var(--text-main);text-align:left;text-shadow:none;font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.7px;margin:0 0 18px}
+.today-banner{justify-content:flex-start;align-items:center;gap:10px 24px;padding:14px 18px;margin-bottom:18px;color:var(--text-main);text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-soft);backdrop-filter:none}
+.today-banner b{color:var(--accent)}.today-banner span{font-size:13px}
+.theme-toggle{margin-left:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--text-main);padding:8px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .18s,transform .18s}
+.theme-toggle:hover{background:var(--accent-soft);transform:translateY(-1px)}
+.tabs{gap:6px;padding:7px;margin-bottom:16px;background:#e9ecf5;border:1px solid #e2e6f0;border-radius:15px}
+.tab{flex:1 1 auto;min-width:90px;padding:11px 13px;color:#5f6880;background:transparent;border-radius:10px;font-size:13px;font-weight:700;transition:color .18s,background .18s,box-shadow .18s}
+.tab:hover{color:var(--accent);background:rgba(255,255,255,.65)}.tab.active{color:var(--accent);background:var(--surface);box-shadow:0 2px 8px rgba(36,47,82,.08)}
+.panel{padding:clamp(16px,2.4vw,28px);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-soft)}
+.row,.row-2{gap:10px;margin-bottom:12px}
+input,select,textarea{min-height:42px;padding:10px 12px;color:var(--text-main);background:var(--surface);border:1px solid #dce1eb;border-radius:10px;box-shadow:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(89,103,201,.12)}
+button.btn{min-height:40px;padding:10px 16px;color:#fff;background:var(--accent);border-radius:10px;box-shadow:none}button.btn:hover{background:var(--accent-strong)}
+.week-switcher,.hw-filters,.legend{padding:10px;background:var(--surface-soft);border:1px solid var(--line);border-radius:13px}
+.week-btn{border-radius:9px}.week-btn.active{background:var(--accent);box-shadow:0 3px 9px rgba(89,103,201,.2)}
+.day-title{background:var(--accent);border-radius:11px 11px 0 0}.day-title.today{background:#c47b36}
+.day-content{border-color:var(--line);border-radius:0 0 11px 11px}.lesson-row{padding:13px 12px;border-bottom-color:var(--line)}.lesson-row .subject-name{color:var(--text-main)}.lesson-row .time-badge{background:var(--accent-soft);color:var(--accent)}
+.hw-item,.subject-card,.archive-item{background:var(--surface-soft);border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--accent);padding:14px 16px}
+.hw-item.done{background:#f1f8f3;border-left-color:#39956a}.hw-item.overdue{background:#fff5f4;border-left-color:#d85b58}.subject-card{border-left-width:4px}
+table{border-collapse:separate;border-spacing:0;overflow:hidden}th{background:var(--accent-soft);color:var(--accent);border-bottom:1px solid #dfe3f3}td{border-bottom:1px solid var(--line)}tr:hover td{background:var(--surface-soft)}
+.modal{border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(20,28,52,.24)}.modal h2,.calendar-title,.cal-day-details h3{color:var(--accent)}
+.install-banner{color:var(--text-main);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-soft)}.offline-badge{border-radius:10px}
+.cal-day{background:var(--surface-soft);border-radius:10px}.cal-day.selected{background:var(--accent-soft);border-color:var(--accent)}.cal-date{color:var(--accent)}.cal-day-details{background:var(--surface-soft)}.cal-day-lesson{border:1px solid var(--line)}
+button,input,select,textarea{transition-duration:.18s}
+button:focus-visible,.cal-day:focus-visible,.checkbox:focus-visible{outline:3px solid rgba(89,103,201,.35);outline-offset:2px}
+@media(min-width:900px){.tabs{position:sticky;top:8px;z-index:20}}
+@media(max-width:700px){body{padding:12px}h1{margin-bottom:14px}.today-banner{gap:8px 14px;padding:12px}.today-banner span{font-size:12px}.theme-toggle{width:100%;margin:4px 0 0}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;position:sticky;top:0;z-index:20}.tab{flex:0 0 auto;min-width:max-content;padding:10px 12px}.panel{padding:15px;border-radius:15px}.hw-item{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+body.dark-theme{color-scheme:dark;--app-bg:#151925;--surface:#202636;--surface-soft:#272f42;--text-main:#edf0f8;--text-muted:#aab2c5;--line:#343d52;--accent:#a5adff;--accent-strong:#8994f4;--accent-soft:#303752;--shadow-soft:0 8px 28px rgba(0,0,0,.18);background:var(--app-bg);color:var(--text-main)}
+body.dark-theme .tabs{background:#1b2232;border-color:var(--line)}body.dark-theme .tab{color:#c1c8da}body.dark-theme .tab:hover,body.dark-theme .tab.active{color:var(--accent);background:var(--surface)}
+body.dark-theme input,body.dark-theme select,body.dark-theme textarea{color:var(--text-main);background:#1a2130;border-color:var(--line)}
+body.dark-theme .panel,body.dark-theme .modal,body.dark-theme .today-banner,body.dark-theme .install-banner,body.dark-theme .cal-day-lesson{background:var(--surface);color:var(--text-main)}
+body.dark-theme .hw-item,body.dark-theme .subject-card,body.dark-theme .archive-item,body.dark-theme .day-content,body.dark-theme .week-switcher,body.dark-theme .hw-filters,body.dark-theme .legend,body.dark-theme .cal-day,body.dark-theme .cal-day-details{background:var(--surface-soft);border-color:var(--line)}
+body.dark-theme .day-title{background:#515cae}body.dark-theme .day-title.today{background:#966333}
+body.dark-theme .lesson-row,body.dark-theme td{border-color:var(--line);color:var(--text-main)}body.dark-theme .lesson-row .subject-name,body.dark-theme .hw-item .task,body.dark-theme .hw-item .subject,body.dark-theme .modal h2{color:var(--text-main)}
+body.dark-theme th{background:#303752;color:#c5caff;border-color:var(--line)}body.dark-theme tr:hover td{background:#2a3347}
+body.dark-theme .theme-toggle{background:var(--surface-soft);color:var(--text-main);border-color:var(--line)}body.dark-theme .hw-item.done{background:#20372f}body.dark-theme .hw-item.overdue{background:#3a292d}body.dark-theme .lesson-row.now{background:#403927}body.dark-theme .lesson-row.ended{background:#252b39}
+
 </style>
 </head>
 <body>
@@ -524,6 +567,7 @@
     <span id="todayDate">📅 Сегодня</span>
     <span id="todayWeek">🗓 Неделя: —</span>
     <span id="todayTime">🕐 --:--:--</span>
+    <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-pressed="false">🌙 Тёмная тема</button>
   </div>
 
   <div class="tabs">
@@ -2329,6 +2373,26 @@ document.getElementById('hwModal').addEventListener('click', (e) => {
 });
 
 // ============================================================
+
+function applyDiaryTheme(theme) {
+  const dark = theme === 'dark';
+  document.body.classList.toggle('dark-theme', dark);
+  const button = document.getElementById('themeToggle');
+  if (button) { button.textContent = dark ? '☀️ Светлая тема' : '🌙 Тёмная тема'; button.setAttribute('aria-pressed', String(dark)); }
+}
+function toggleTheme() {
+  const next = document.body.classList.contains('dark-theme') ? 'light' : 'dark';
+  try { localStorage.setItem('diary_theme', next); } catch (error) {}
+  applyDiaryTheme(next);
+}
+function initDiaryTheme() {
+  let saved = 'light';
+  try { saved = localStorage.getItem('diary_theme') || 'light'; } catch (error) {}
+  applyDiaryTheme(saved);
+}
+
+initDiaryTheme();
+
 // СТАРТ
 // ============================================================
 document.querySelector('.week-switcher .week-btn[data-view="current"]').classList.add('active');

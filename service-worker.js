@@ -2,7 +2,7 @@
 // Service Worker для офлайн-работы
 // Версия кэша — меняй при обновлении файлов!
 // ============================================================
-const CACHE_VERSION = 'diary-v10-0';
+const CACHE_VERSION = 'diary-v11-0';
 const ASSETS = [
   './',
   './index.html',

@@ -1,6 +1,6 @@
 /* Electronic Diary 2.0 — plain JavaScript, backward-compatible storage */
 'use strict';
-const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const DAY_SHORT=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const MONTHS_NOM=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -10,7 +10,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const dateStr=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const parseDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?x:null};
 const fmtDate=s=>{const d=parseDate(s);return d?d.getDate()+' '+MONTHS[d.getMonth()]: 'Без срока'};
-const localDay=d=>d.getDay()===0?-1:d.getDay()-1;
+const localDay=d=>(d.getDay()+6)%7;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const mondayOf=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
 const daysBetween=(a,b)=>Math.round((mondayOf(a)-mondayOf(b))/86400000);
@@ -32,7 +32,7 @@ let currentPage='dashboard',weekMode='current',calendarCursor=new Date(),selecte
 function getAnchor(){const monday=localStorage.getItem('diary_anchorDate');const type=localStorage.getItem('diary_anchorType');return{monday:parseDate(monday)||mondayOf(new Date()),type:type==='denominator'?'denominator':'numerator'}}
 function weekType(d){const a=getAnchor(),diff=Math.round((mondayOf(d)-a.monday)/604800000);return Math.abs(diff)%2===0?a.type:(a.type==='numerator'?'denominator':'numerator')}
 function inPeriod(l,d){const s=dateStr(d);if(l.single)return l.specificDate===s;if(l.dateFrom&&s<l.dateFrom)return false;if(l.dateTo&&s>l.dateTo)return false;return true}
-function lessonsForDate(d){const day=localDay(d);if(day<0||day>=6)return[];const wt=weekType(d);return Store.get('schedule').filter(l=>!l.archived&&l.day===DAYS[day]&&(l.week==='both'||l.week===wt)&&inPeriod(l,d)).sort((a,b)=>timeMin(a.start)-timeMin(b.start)||Number(a.num)-Number(b.num))}
+function lessonsForDate(d){const day=localDay(d);if(day<0||day>=7)return[];const wt=weekType(d);return Store.get('schedule').filter(l=>!l.archived&&l.day===DAYS[day]&&(l.week==='both'||l.week===wt)&&inPeriod(l,d)).sort((a,b)=>timeMin(a.start)-timeMin(b.start)||Number(a.num)-Number(b.num))}
 function isArchived(l){return l.archived||(!l.single&&l.dateTo&&l.dateTo<dateStr(new Date()))}
 function navigate(page){currentPage=page;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const labels={dashboard:'Обзор',schedule:'Расписание',calendar:'Календарь',homework:'Домашние задания',grades:'Оценки',subjects:'Предметы',archive:'Архив',settings:'Настройки'};$('pageCrumb').textContent=labels[page]||'Обзор';$('sidebar').classList.remove('open');renderAll()}
 function toggleSidebar(){$('sidebar').classList.toggle('open')}
